@@ -18,33 +18,14 @@ export const useBalance = () => {
         setBalance(response.data);
       }
     } catch (err: any) {
-      // If backend is not available, use demo data
+      // If backend is not available, return zero balance
       if (err.isNetworkError || !err.response) {
-        console.log('Backend not available, using demo balance data');
+        console.log('Backend not available, using zero balance');
         setBalance({
-          total: 12500.00,
-          available: 10000.00,
-          locked: 2500.00,
-          assets: [
-            {
-              id: '1',
-              symbol: 'ETH',
-              name: 'Ethereum',
-              balance: 5.5,
-              value: 12500.00,
-              price: 2272.73,
-              change24h: 2.5
-            },
-            {
-              id: '2',
-              symbol: 'USDT',
-              name: 'Tether',
-              balance: 1000.0,
-              value: 1000.00,
-              price: 1.00,
-              change24h: 0.1
-            }
-          ]
+          total: 0,
+          available: 0,
+          locked: 0,
+          assets: []
         });
       } else {
         setError(err.message || 'Failed to fetch balance');

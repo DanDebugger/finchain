@@ -15,59 +15,69 @@ export const useTransactions = (limit = 20) => {
     
     try {
       const currentOffset = reset ? 0 : offset;
+      console.log('🔄 Fetching transactions:', { limit, offset: currentOffset, reset });
+      
       const response = await walletApi.getTransactions(limit, currentOffset);
       
-      if (response.success && response.data) {
-        if (reset) {
-          setTransactions(response.data);
+      console.log('📦 API Response:', {
+        success: response.success,
+        dataLength: response.data?.length || 0,
+        hasData: !!response.data,
+        data: response.data
+      });
+      
+      if (response.success) {
+        // Handle both data array and empty response
+        const transactionData = response.data || [];
+        
+        console.log('✅ Transactions fetched:', transactionData.length);
+        if (transactionData.length > 0) {
+          console.log('📋 Sample transaction:', transactionData[0]);
         } else {
-          setTransactions(prev => [...prev, ...response.data!]);
+          console.log('ℹ️ No transactions found in database for this user');
         }
         
-        setHasMore(response.data.length === limit);
-        setOffset(currentOffset + response.data.length);
+        if (reset) {
+          setTransactions(transactionData);
+          setOffset(transactionData.length);
+        } else {
+          setTransactions(prev => [...prev, ...transactionData]);
+          setOffset(prev => prev + transactionData.length);
+        }
+        
+        setHasMore(transactionData.length === limit);
+      } else {
+        console.warn('⚠️ API returned success:false', response);
+        // If API returns success:false, set empty array
+        if (reset) {
+          setTransactions([]);
+          setOffset(0);
+        }
+        setHasMore(false);
       }
     } catch (err: any) {
-      // If backend is not available, use demo data
+      console.error('❌ Error fetching transactions:', err);
+      console.error('Error details:', {
+        message: err.message,
+        isNetworkError: err.isNetworkError,
+        response: err.response?.data,
+        status: err.response?.status
+      });
+      
+      // If backend is not available, return empty array
       if (err.isNetworkError || !err.response) {
-        console.log('Backend not available, using demo transaction data');
-        const demoTransactions = [
-          {
-            id: 'tx_1',
-            hash: '0x1234567890abcdef1234567890abcdef12345678',
-            from: '0x1111111111111111111111111111111111111111',
-            to: '0x2222222222222222222222222222222222222222',
-            amount: 1.5,
-            currency: 'ETH',
-            type: 'send' as const,
-            status: 'confirmed' as const,
-            timestamp: Date.now() - 3600000,
-            fee: 0.001,
-            blockNumber: 18500000
-          },
-          {
-            id: 'tx_2',
-            hash: '0xabcdef1234567890abcdef1234567890abcdef12',
-            from: '0x3333333333333333333333333333333333333333',
-            to: '0x1111111111111111111111111111111111111111',
-            amount: 2.0,
-            currency: 'ETH',
-            type: 'receive' as const,
-            status: 'confirmed' as const,
-            timestamp: Date.now() - 7200000,
-            fee: 0.001,
-            blockNumber: 18499950
-          }
-        ];
-        
+        console.log('⚠️ Backend not available or network error');
         if (reset) {
-          setTransactions(demoTransactions);
-        } else {
-          setTransactions(prev => [...prev, ...demoTransactions]);
+          setTransactions([]);
+          setOffset(0);
         }
         setHasMore(false);
       } else {
         setError(err.message || 'Failed to fetch transactions');
+        if (reset) {
+          setTransactions([]);
+          setOffset(0);
+        }
       }
     } finally {
       setIsLoading(false);
@@ -89,9 +99,12 @@ export const useTransactions = (limit = 20) => {
     // Only fetch if we have a token (user is logged in)
     const token = localStorage.getItem('auth_token');
     if (token) {
+      // Reset offset and fetch
+      setOffset(0);
       fetchTransactions(true);
     }
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Only run once on mount
   
   return {
     transactions,

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AuthLayout } from '../../components/ui/layout/AuthLayout';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
+import { authApi } from '../../services/api';
 
 export const Register: React.FC = () => {
   const navigate = useNavigate();
@@ -57,8 +58,14 @@ export const Register: React.FC = () => {
     
     if (!formData.password) {
       newErrors.password = 'Password is required';
-    } else if (formData.password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters';
+    } else if (formData.password.length < 8) {
+      newErrors.password = 'Password must be at least 8 characters';
+    } else if (!/[A-Z]/.test(formData.password)) {
+      newErrors.password = 'Password must contain at least one uppercase letter';
+    } else if (!/[a-z]/.test(formData.password)) {
+      newErrors.password = 'Password must contain at least one lowercase letter';
+    } else if (!/[0-9]/.test(formData.password)) {
+      newErrors.password = 'Password must contain at least one number';
     }
     
     if (!formData.confirmPassword) {
@@ -81,20 +88,39 @@ export const Register: React.FC = () => {
     setIsLoading(true);
     
     try {
-      // TODO: Replace with actual API call
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      // Simulate successful registration
-      console.log('Registration attempt:', {
+      // Call the registration API
+      const response = await authApi.register({
         name: formData.name,
-        email: formData.email
+        email: formData.email,
+        password: formData.password,
+        confirmPassword: formData.confirmPassword
       });
       
-      // Navigate to dashboard or login
-      navigate('/dashboard');
-    } catch (error) {
+      if (response.success && response.data) {
+        // Store token
+        localStorage.setItem('auth_token', response.data.token);
+        localStorage.setItem('demo_user', JSON.stringify({
+          id: response.data.user.id,
+          name: response.data.user.name,
+          email: response.data.user.email
+        }));
+        
+        // Navigate to dashboard
+        navigate('/dashboard');
+      } else {
+        setErrors({ email: response.error || 'Registration failed. Please try again.' });
+      }
+    } catch (error: any) {
       console.error('Registration error:', error);
-      setErrors({ email: 'Registration failed. Please try again.' });
+      
+      // Handle network errors
+      if (error.isNetworkError || !error.response) {
+        setErrors({ email: 'Cannot connect to server. Make sure the backend is running on http://localhost:8000' });
+      } else if (error.response?.data?.error) {
+        setErrors({ email: error.response.data.error });
+      } else {
+        setErrors({ email: 'Registration failed. Please try again.' });
+      }
     } finally {
       setIsLoading(false);
     }
@@ -114,6 +140,7 @@ export const Register: React.FC = () => {
           onChange={handleChange}
           placeholder="Enter your full name"
           error={errors.name}
+          autoComplete="name"
           required
         />
         
@@ -125,6 +152,7 @@ export const Register: React.FC = () => {
           onChange={handleChange}
           placeholder="Enter your email"
           error={errors.email}
+          autoComplete="email"
           required
         />
         
@@ -136,7 +164,8 @@ export const Register: React.FC = () => {
           onChange={handleChange}
           placeholder="Create a password"
           error={errors.password}
-          helperText="Must be at least 6 characters"
+          helperText="Must be at least 8 characters with uppercase, lowercase, and number"
+          autoComplete="new-password"
           required
         />
         
@@ -148,6 +177,7 @@ export const Register: React.FC = () => {
           onChange={handleChange}
           placeholder="Confirm your password"
           error={errors.confirmPassword}
+          autoComplete="new-password"
           required
         />
         

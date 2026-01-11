@@ -16,7 +16,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../utils/jwt.php';
-require_once __DIR__ . '/../../services/blockchain_service.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
@@ -44,28 +43,87 @@ try {
     $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 20;
     $offset = isset($_GET['offset']) ? (int)$_GET['offset'] : 0;
     
-    // Get user's wallet address
-    $stmt = $pdo->prepare("SELECT wallet_address FROM users WHERE id = ?");
-    $stmt->execute([$userId]);
-    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+    // Log for debugging
+    error_log("Fetching transactions for user_id: $userId, limit: $limit, offset: $offset");
     
-    if (!$user || !$user['wallet_address']) {
-        http_response_code(404);
-        echo json_encode(['success' => false, 'error' => 'Wallet not connected']);
-        exit();
+    // Check if transactions table exists
+    try {
+        $checkTable = $pdo->query("SHOW TABLES LIKE 'transactions'");
+        if ($checkTable->rowCount() === 0) {
+            // Table doesn't exist, return empty array
+            error_log("Transactions table does not exist");
+            http_response_code(200);
+            echo json_encode([
+                'success' => true,
+                'data' => []
+            ]);
+            exit();
+        }
+    } catch (PDOException $e) {
+        error_log("Error checking transactions table: " . $e->getMessage());
+        // Continue anyway, might be a permission issue
     }
     
-    // Fetch transactions from blockchain
-    $blockchainService = new BlockchainService();
-    $transactions = $blockchainService->getTransactions($user['wallet_address'], $limit, $offset);
+    // Fetch transactions from database (even if wallet not connected, show empty)
+    // Use bindValue for LIMIT and OFFSET to avoid issues with PDO
+    $stmt = $pdo->prepare("
+        SELECT 
+            id, tx_hash as hash, from_address as `from`, to_address as `to`, 
+            amount, currency, type, status, timestamp, fee, block_number as blockNumber
+        FROM transactions 
+        WHERE user_id = ? 
+        ORDER BY timestamp DESC 
+        LIMIT ? OFFSET ?
+    ");
+    
+    // Bind parameters with explicit types
+    $stmt->bindValue(1, $userId, PDO::PARAM_INT);
+    $stmt->bindValue(2, $limit, PDO::PARAM_INT);
+    $stmt->bindValue(3, $offset, PDO::PARAM_INT);
+    
+    $stmt->execute();
+    $transactions = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    
+    // Log count for debugging
+    error_log("Found " . count($transactions) . " transactions for user_id: $userId");
+    
+    // Format transactions
+    $formattedTransactions = [];
+    foreach ($transactions as $tx) {
+        $formattedTransactions[] = [
+            'id' => (string)$tx['id'],
+            'hash' => $tx['hash'] ?? '',
+            'from' => $tx['from'] ?? '',
+            'to' => $tx['to'] ?? '',
+            'amount' => floatval($tx['amount'] ?? 0),
+            'currency' => $tx['currency'] ?? 'USDT',
+            'type' => $tx['type'] ?? 'send',
+            'status' => 'confirmed', // Always confirmed
+            'timestamp' => intval($tx['timestamp'] ?? time() * 1000),
+            'fee' => isset($tx['fee']) && $tx['fee'] !== null ? floatval($tx['fee']) : null,
+            'blockNumber' => isset($tx['blockNumber']) && $tx['blockNumber'] !== null ? intval($tx['blockNumber']) : null
+        ];
+    }
     
     http_response_code(200);
     echo json_encode([
         'success' => true,
-        'data' => $transactions
+        'data' => $formattedTransactions
     ]);
     
+} catch (PDOException $e) {
+    error_log("Database error in transactions endpoint: " . $e->getMessage());
+    error_log("SQL State: " . $e->getCode());
+    http_response_code(500);
+    echo json_encode([
+        'success' => false,
+        'error' => 'Database error',
+        'message' => $e->getMessage(),
+        'code' => $e->getCode()
+    ]);
 } catch (Exception $e) {
+    error_log("Error in transactions endpoint: " . $e->getMessage());
+    error_log("Stack trace: " . $e->getTraceAsString());
     http_response_code(500);
     echo json_encode([
         'success' => false,

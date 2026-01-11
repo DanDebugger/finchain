@@ -89,6 +89,11 @@ export const walletApi = {
     return response.data;
   },
   
+  addFunds: async (amount: number, currency: string): Promise<ApiResponse<{ amount: number; currency: string }>> => {
+    const response = await api.post('/wallet/add-funds', { amount, currency });
+    return response.data;
+  },
+  
   getTransactions: async (limit = 20, offset = 0): Promise<ApiResponse<Transaction[]>> => {
     const response = await api.get('/wallet/transactions', {
       params: { limit, offset }

@@ -40,8 +40,6 @@ export const Login: React.FC = () => {
     
     if (!formData.password) {
       newErrors.password = 'Password is required';
-    } else if (formData.password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters';
     }
     
     setErrors(newErrors);
@@ -107,6 +105,7 @@ export const Login: React.FC = () => {
           onChange={handleChange}
           placeholder="Enter your email"
           error={errors.email}
+          autoComplete="email"
           required
         />
         
@@ -118,6 +117,7 @@ export const Login: React.FC = () => {
           onChange={handleChange}
           placeholder="Enter your password"
           error={errors.password}
+          autoComplete="current-password"
           required
         />
         

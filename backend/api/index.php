@@ -38,9 +38,11 @@ if (empty($path)) {
             'POST /api/auth/login' => 'User login',
             'POST /api/auth/register' => 'User registration',
             'GET /api/wallet/balance' => 'Get wallet balance',
+            'POST /api/wallet/add-funds' => 'Add funds to wallet',
             'GET /api/wallet/transactions' => 'Get transactions',
             'POST /api/wallet/connect' => 'Connect wallet',
-            'POST /api/wallet/disconnect' => 'Disconnect wallet'
+            'POST /api/wallet/disconnect' => 'Disconnect wallet',
+            'POST /api/transactions/send' => 'Send transaction'
         ]
     ]);
     exit();
@@ -97,6 +99,27 @@ try {
         exit();
     }
     
+    // Route: /transactions/*
+    if ($segments[0] === 'transactions') {
+        $endpoint = $segments[1] ?? 'index';
+        
+        switch ($endpoint) {
+            case 'send':
+                if ($requestMethod === 'POST') {
+                    require_once __DIR__ . '/transactions/send.php';
+                } else {
+                    http_response_code(405);
+                    echo json_encode(['success' => false, 'error' => 'Method not allowed']);
+                }
+                break;
+                
+            default:
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Endpoint not found']);
+        }
+        exit();
+    }
+    
     // Route: /wallet/*
     if ($segments[0] === 'wallet') {
         $endpoint = $segments[1] ?? 'index';
@@ -132,6 +155,15 @@ try {
             case 'disconnect':
                 if ($requestMethod === 'POST') {
                     require_once __DIR__ . '/wallet/disconnect.php';
+                } else {
+                    http_response_code(405);
+                    echo json_encode(['success' => false, 'error' => 'Method not allowed']);
+                }
+                break;
+                
+            case 'add-funds':
+                if ($requestMethod === 'POST') {
+                    require_once __DIR__ . '/wallet/add-funds.php';
                 } else {
                     http_response_code(405);
                     echo json_encode(['success' => false, 'error' => 'Method not allowed']);

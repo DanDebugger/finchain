@@ -42,26 +42,59 @@ try {
     
     $userId = $payload['user_id'];
     
-    // Get user's wallet address
-    $stmt = $pdo->prepare("SELECT wallet_address FROM users WHERE id = ?");
+    // Get balances from database
+    $stmt = $pdo->prepare("
+        SELECT currency, available, locked, total 
+        FROM balances 
+        WHERE user_id = ?
+    ");
     $stmt->execute([$userId]);
-    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+    $balances = $stmt->fetchAll(PDO::FETCH_ASSOC);
     
-    if (!$user || !$user['wallet_address']) {
-        http_response_code(404);
-        echo json_encode(['success' => false, 'error' => 'Wallet not connected']);
-        exit();
-    }
-    
-    // Fetch balance from blockchain
-    $blockchainService = new BlockchainService();
-    $balance = $blockchainService->getBalance($user['wallet_address']);
-    $assets = $blockchainService->getAssets($user['wallet_address']);
+    // Get assets from database
+    $stmt = $pdo->prepare("
+        SELECT symbol, name, balance, value, price, change24h, icon 
+        FROM assets 
+        WHERE user_id = ?
+        ORDER BY value DESC
+    ");
+    $stmt->execute([$userId]);
+    $assets = $stmt->fetchAll(PDO::FETCH_ASSOC);
     
     // Calculate totals
-    $total = array_sum(array_column($assets, 'value'));
-    $available = $balance['available'] ?? $total;
-    $locked = $balance['locked'] ?? 0;
+    $total = 0;
+    $available = 0;
+    $locked = 0;
+    
+    foreach ($balances as $bal) {
+        $total += floatval($bal['total']);
+        $available += floatval($bal['available']);
+        $locked += floatval($bal['locked']);
+    }
+    
+    // Format assets
+    $formattedAssets = [];
+    foreach ($assets as $asset) {
+        $formattedAssets[] = [
+            'id' => $asset['symbol'],
+            'symbol' => $asset['symbol'],
+            'name' => $asset['name'],
+            'balance' => floatval($asset['balance']),
+            'value' => floatval($asset['value']),
+            'price' => floatval($asset['price']),
+            'change24h' => floatval($asset['change24h']),
+            'icon' => $asset['icon']
+        ];
+    }
+    
+    // If no balance exists, create zero balance
+    if (empty($balances)) {
+        $stmt = $pdo->prepare("
+            INSERT INTO balances (user_id, currency, available, locked, total) 
+            VALUES (?, 'USDT', 0, 0, 0)
+        ");
+        $stmt->execute([$userId]);
+    }
     
     http_response_code(200);
     echo json_encode([
@@ -70,7 +103,7 @@ try {
             'total' => $total,
             'available' => $available,
             'locked' => $locked,
-            'assets' => $assets
+            'assets' => $formattedAssets
         ]
     ]);
     

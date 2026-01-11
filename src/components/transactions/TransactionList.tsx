@@ -2,17 +2,27 @@ import React from 'react';
 import { ArrowUpRight, ArrowDownLeft, ArrowLeftRight, Lock } from 'lucide-react';
 import type { Transaction } from '../../types/blockchain.types';
 import { Card } from '../ui/Card';
-import { Badge } from '../ui/Badge';
 
 interface TransactionListProps {
   transactions: Transaction[];
   isLoading?: boolean;
+  error?: string | null;
 }
 
 export const TransactionList: React.FC<TransactionListProps> = ({
   transactions,
-  isLoading = false
+  isLoading = false,
+  error = null
 }) => {
+  // Debug logging
+  React.useEffect(() => {
+    console.log('📋 TransactionList rendered:', {
+      transactionsCount: transactions.length,
+      isLoading,
+      transactions: transactions
+    });
+  }, [transactions, isLoading]);
+
   const getTransactionIcon = (type: Transaction['type']) => {
     switch (type) {
       case 'send':
@@ -28,18 +38,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
     }
   };
   
-  const getStatusBadge = (status: Transaction['status']) => {
-    switch (status) {
-      case 'confirmed':
-        return <Badge variant="success" size="sm">Confirmed</Badge>;
-      case 'pending':
-        return <Badge variant="warning" size="sm">Pending</Badge>;
-      case 'failed':
-        return <Badge variant="error" size="sm">Failed</Badge>;
-      default:
-        return null;
-    }
-  };
+  // Status removed - all transactions are confirmed directly
   
   const formatDate = (timestamp: number) => {
     const date = new Date(timestamp);
@@ -58,19 +57,69 @@ export const TransactionList: React.FC<TransactionListProps> = ({
   
   if (isLoading) {
     return (
-      <Card>
+      <Card padding="none" className="overflow-hidden">
+        <div className="p-5 sm:p-6 border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+            Transaction History
+          </h2>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            All your transactions
+          </p>
+        </div>
         <div className="text-center py-8">
           <p className="text-gray-500 dark:text-gray-400">Loading transactions...</p>
         </div>
       </Card>
     );
   }
-  
-  if (transactions.length === 0) {
+
+  if (error) {
     return (
-      <Card>
+      <Card padding="none" className="overflow-hidden">
+        <div className="p-5 sm:p-6 border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+            Transaction History
+          </h2>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            All your transactions
+          </p>
+        </div>
+        <div className="text-center py-8">
+          <p className="text-red-500 dark:text-red-400 mb-2">Error loading transactions</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{error}</p>
+        </div>
+      </Card>
+    );
+  }
+  
+  if (transactions.length === 0 && !isLoading) {
+    return (
+      <Card padding="none" className="overflow-hidden">
+        <div className="p-5 sm:p-6 border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+            Transaction History
+          </h2>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            All your transactions
+          </p>
+        </div>
         <div className="text-center py-12">
-          <p className="text-gray-500 dark:text-gray-400">No transactions found</p>
+          <div className="flex flex-col items-center gap-3">
+            <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+              <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <div>
+              <p className="text-gray-900 dark:text-white font-medium mb-1">No transactions yet</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">
+                Your transaction history will appear here
+              </p>
+              <p className="text-xs text-gray-400 dark:text-gray-500">
+                To get started, add funds and send a transaction
+              </p>
+            </div>
+          </div>
         </div>
       </Card>
     );
@@ -80,10 +129,10 @@ export const TransactionList: React.FC<TransactionListProps> = ({
     <Card padding="none" className="overflow-hidden">
       <div className="p-5 sm:p-6 border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
         <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-          Recent Transactions
+          Transaction History
         </h2>
         <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-          Latest activity
+          All your transactions
         </p>
       </div>
       
@@ -104,7 +153,6 @@ export const TransactionList: React.FC<TransactionListProps> = ({
                     <p className="font-semibold text-gray-900 dark:text-white capitalize text-sm">
                       {transaction.type}
                     </p>
-                    {getStatusBadge(transaction.status)}
                   </div>
                   
                   <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
