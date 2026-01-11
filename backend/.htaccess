@@ -1,0 +1,3 @@
+# This .htaccess is for reference
+# The actual .htaccess should be in the api/ directory
+# See backend/api/.htaccess
