@@ -61,6 +61,16 @@ export const Login: React.FC = () => {
         const response = await authApi.login(formData);
         if (response.success && response.data) {
           localStorage.setItem('auth_token', response.data.token);
+          // Store user data from API response (include all fields including profileImage)
+          if (response.data.user) {
+            localStorage.setItem('demo_user', JSON.stringify({
+              id: response.data.user.id,
+              name: response.data.user.name,
+              email: response.data.user.email,
+              profileImage: response.data.user.profileImage || null,
+              createdAt: response.data.user.createdAt || new Date().toISOString()
+            }));
+          }
           navigate('/dashboard');
           return;
         }

@@ -32,7 +32,8 @@ export const Dashboard: React.FC = () => {
   const [showAddFundsModal, setShowAddFundsModal] = useState(false);
   const [showSendModal, setShowSendModal] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [user, setUser] = useState<{ name?: string; email?: string } | null>(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [user, setUser] = useState<{ name?: string; email?: string; profileImage?: string } | null>(null);
   
   const handleConnectWallet = async (provider: string) => {
     try {
@@ -59,7 +60,8 @@ export const Dashboard: React.FC = () => {
         const userData = JSON.parse(demoUser);
         setUser({
           name: userData.name,
-          email: userData.email
+          email: userData.email,
+          profileImage: userData.profileImage
         });
       } catch (e) {
         console.error('Error parsing user data:', e);
@@ -75,7 +77,7 @@ export const Dashboard: React.FC = () => {
       } else {
         throw new Error(response.error || 'Failed to add funds');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       // If API fails, simulate for demo
       console.log('Add funds API not available, simulating...');
       await new Promise(resolve => setTimeout(resolve, 1000));
@@ -99,11 +101,11 @@ export const Dashboard: React.FC = () => {
       } else {
         throw new Error(response.error || 'Failed to send transaction');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       // Re-throw error so modal can display it
-      if (error.response?.data?.error) {
-        throw new Error(error.response.data.error);
-      } else if (error.message) {
+      if (error instanceof Error && (error as Record<string, any>).response?.data?.error) {
+        throw new Error((error as Record<string, any>).response.data.error);
+      } else if (error instanceof Error) {
         throw error;
       } else {
         throw new Error('Failed to send transaction. Please try again.');
@@ -119,10 +121,12 @@ export const Dashboard: React.FC = () => {
         onClose={() => setSidebarOpen(false)}
         user={user || undefined}
         wallet={wallet}
+        isCollapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
       />
 
       {/* Main Content */}
-      <div className="flex-1 lg:ml-64">
+      <div className={`flex-1 transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-20' : 'lg:ml-64'}`}>
         {/* Header */}
         <header className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-lg border-b border-gray-200/50 dark:border-gray-700/50 sticky top-0 z-40">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -134,13 +138,12 @@ export const Dashboard: React.FC = () => {
                 >
                   <Menu className="w-5 h-5 text-gray-600 dark:text-gray-400" />
                 </button>
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center">
-                    <span className="text-white font-bold text-lg">F</span>
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shrink-0">
+                    <span className="text-white font-bold text-base sm:text-lg">F</span>
                   </div>
                   <div>
-                    <h1 className="text-xl font-bold text-gray-900 dark:text-white">FinChain</h1>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 hidden sm:block">Blockchain Finance</p>
+                    <h1 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">FinChain</h1>
                   </div>
                 </div>
               </div>
@@ -183,18 +186,18 @@ export const Dashboard: React.FC = () => {
             
             {/* Wallet Address Display */}
             {wallet?.isConnected && (
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm">
-                <Wallet className="w-4 h-4 text-green-600 dark:text-green-400" />
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-gray-500 dark:text-gray-400">Wallet:</span>
-                  <span className="text-sm font-mono text-gray-900 dark:text-white">
+              <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm max-w-full">
+                <Wallet className="w-4 h-4 text-green-600 dark:text-green-400 shrink-0" />
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0 hidden sm:inline">Wallet:</span>
+                  <span className="text-xs sm:text-sm font-mono text-gray-900 dark:text-white truncate max-w-[120px] sm:max-w-none">
                     {wallet.address}
                   </span>
                   <button
                     onClick={() => {
                       navigator.clipboard.writeText(wallet.address);
                     }}
-                    className="text-gray-400 hover:text-green-600 dark:hover:text-green-400 transition-colors"
+                    className="text-gray-400 hover:text-green-600 dark:hover:text-green-400 transition-colors shrink-0 p-1"
                     title="Copy address"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

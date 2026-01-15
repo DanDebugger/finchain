@@ -37,6 +37,7 @@ if (empty($path)) {
         'endpoints' => [
             'POST /api/auth/login' => 'User login',
             'POST /api/auth/register' => 'User registration',
+            'PUT /api/auth/update-profile' => 'Update user profile',
             'GET /api/wallet/balance' => 'Get wallet balance',
             'POST /api/wallet/add-funds' => 'Add funds to wallet',
             'GET /api/wallet/transactions' => 'Get transactions',
@@ -86,6 +87,24 @@ try {
             case 'register':
                 if ($requestMethod === 'POST') {
                     require_once __DIR__ . '/auth/register.php';
+                } else {
+                    http_response_code(405);
+                    echo json_encode(['success' => false, 'error' => 'Method not allowed']);
+                }
+                break;
+                
+            case 'update-profile':
+                if ($requestMethod === 'PUT') {
+                    require_once __DIR__ . '/auth/update-profile.php';
+                } else {
+                    http_response_code(405);
+                    echo json_encode(['success' => false, 'error' => 'Method not allowed']);
+                }
+                break;
+                
+            case 'profile':
+                if ($requestMethod === 'GET') {
+                    require_once __DIR__ . '/auth/profile.php';
                 } else {
                     http_response_code(405);
                     echo json_encode(['success' => false, 'error' => 'Method not allowed']);

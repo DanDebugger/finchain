@@ -26,10 +26,10 @@ export const WalletButton: React.FC<WalletButtonProps> = ({
       <>
         <button
           onClick={() => setShowModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+          className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors min-w-0"
         >
-          <Wallet className="w-4 h-4" />
-          <span className="text-sm font-medium text-gray-900 dark:text-white">
+          <Wallet className="w-4 h-4 shrink-0" />
+          <span className="text-xs sm:text-sm font-medium text-gray-900 dark:text-white truncate">
             {formatAddress(wallet.address)}
           </span>
         </button>
@@ -88,10 +88,11 @@ export const WalletButton: React.FC<WalletButtonProps> = ({
     <Button
       variant="primary"
       onClick={onConnect}
-      className="flex items-center gap-2"
+      className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm px-3 sm:px-4"
     >
-      <Wallet className="w-4 h-4" />
-      Connect Wallet
+      <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+      <span className="hidden sm:inline">Connect Wallet</span>
+      <span className="sm:hidden">Connect</span>
     </Button>
   );
 };

@@ -49,12 +49,22 @@ try {
         exit();
     }
     
-    // Generate a mock wallet address (in production, this would come from the wallet provider)
-    $walletAddress = '0x' . bin2hex(random_bytes(20));
+    // Check if user already has a wallet address
+    $stmt = $pdo->prepare("SELECT wallet_address FROM users WHERE id = ?");
+    $stmt->execute([$userId]);
+    $user = $stmt->fetch(PDO::FETCH_ASSOC);
     
-    // Update user's wallet address
-    $stmt = $pdo->prepare("UPDATE users SET wallet_address = ? WHERE id = ?");
-    $stmt->execute([$walletAddress, $userId]);
+    if ($user && !empty($user['wallet_address'])) {
+        // User already has a wallet address, reuse it
+        $walletAddress = $user['wallet_address'];
+    } else {
+        // Generate a new mock wallet address (in production, this would come from the wallet provider)
+        $walletAddress = '0x' . bin2hex(random_bytes(20));
+        
+        // Update user's wallet address
+        $stmt = $pdo->prepare("UPDATE users SET wallet_address = ? WHERE id = ?");
+        $stmt->execute([$walletAddress, $userId]);
+    }
     
     // Log wallet connection
     $stmt = $pdo->prepare("INSERT INTO wallet_connections (user_id, provider, address, network) VALUES (?, ?, ?, ?)");

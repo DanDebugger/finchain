@@ -41,9 +41,11 @@ api.interceptors.response.use(
     
     if (error.response?.status === 401) {
       localStorage.removeItem('auth_token');
-      // Only redirect if we're not already on login page
-      if (window.location.pathname !== '/login') {
-        window.location.href = '/login';
+      localStorage.removeItem('demo_user');
+      localStorage.removeItem('wallet_address');
+      // Redirect to landing page if not already there
+      if (window.location.pathname !== '/' && window.location.pathname !== '/login') {
+        window.location.href = '/';
       }
     }
     return Promise.reject(error);
@@ -69,6 +71,11 @@ export const authApi = {
   
   getProfile: async () => {
     const response = await api.get('/auth/profile');
+    return response.data;
+  },
+  
+  updateProfile: async (data: { name?: string; email?: string; profileImage?: string }): Promise<ApiResponse<any>> => {
+    const response = await api.put('/auth/update-profile', data);
     return response.data;
   }
 };

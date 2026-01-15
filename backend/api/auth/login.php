@@ -43,8 +43,8 @@ try {
         exit();
     }
     
-    // Get user from database
-    $stmt = $pdo->prepare("SELECT id, name, email, password FROM users WHERE email = ?");
+    // Get user from database (include profile_image and created_at)
+    $stmt = $pdo->prepare("SELECT id, name, email, password, profile_image, created_at FROM users WHERE email = ?");
     $stmt->execute([$email]);
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
     
@@ -63,7 +63,7 @@ try {
         'email' => $user['email']
     ]);
     
-    // Return success response
+    // Return success response with full user data
     http_response_code(200);
     echo json_encode([
         'success' => true,
@@ -72,7 +72,9 @@ try {
             'user' => [
                 'id' => $user['id'],
                 'name' => $user['name'],
-                'email' => $user['email']
+                'email' => $user['email'],
+                'profileImage' => $user['profile_image'],
+                'createdAt' => $user['created_at']
             ]
         ]
     ]);

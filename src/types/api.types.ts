@@ -22,6 +22,7 @@ export interface User {
   name: string;
   email: string;
   walletAddress?: string;
+  profileImage?: string;
   createdAt: string;
 }
 
@@ -36,4 +37,5 @@ export interface ApiResponse<T = any> {
   data?: T;
   error?: string;
   message?: string;
+  user?: User; // For profile update responses
 }
