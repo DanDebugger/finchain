@@ -60,10 +60,10 @@ export const TransactionList: React.FC<TransactionListProps> = ({
       <Card padding="none" className="overflow-hidden">
         <div className="p-5 sm:p-6 border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-            Transaction History
+            Transaction Details
           </h2>
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            All your transactions
+            Public transaction ledger
           </p>
         </div>
         <div className="text-center py-8">
@@ -78,10 +78,10 @@ export const TransactionList: React.FC<TransactionListProps> = ({
       <Card padding="none" className="overflow-hidden">
         <div className="p-5 sm:p-6 border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-            Transaction History
+            Transaction Details
           </h2>
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            All your transactions
+            Public transaction ledger - visible to all users
           </p>
         </div>
         <div className="text-center py-8">
@@ -97,10 +97,10 @@ export const TransactionList: React.FC<TransactionListProps> = ({
       <Card padding="none" className="overflow-hidden">
         <div className="p-5 sm:p-6 border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-            Transaction History
+            Transaction Details
           </h2>
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-            All your transactions
+            Public transaction ledger - visible to all users
           </p>
         </div>
         <div className="text-center py-12">
@@ -113,10 +113,10 @@ export const TransactionList: React.FC<TransactionListProps> = ({
             <div>
               <p className="text-gray-900 dark:text-white font-medium mb-1">No transactions yet</p>
               <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">
-                Your transaction history will appear here
+                Blockchain transaction history will appear here
               </p>
               <p className="text-xs text-gray-400 dark:text-gray-500">
-                To get started, add funds and send a transaction
+                All blockchain transactions are publicly visible
               </p>
             </div>
           </div>
@@ -129,10 +129,10 @@ export const TransactionList: React.FC<TransactionListProps> = ({
     <Card padding="none" className="overflow-hidden">
       <div className="p-5 sm:p-6 border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
         <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-          Transaction History
+          Transaction Details
         </h2>
         <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-          All your transactions
+          Public transaction ledger
         </p>
       </div>
       
@@ -155,11 +155,21 @@ export const TransactionList: React.FC<TransactionListProps> = ({
                     </p>
                   </div>
                   
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
-                    {transaction.type === 'send' ? 'To' : 'From'}: {formatAddress(transaction.to)}
-                  </p>
+                  <div className="space-y-1">
+                    <p className="text-xs text-gray-600 dark:text-gray-400">
+                      <span className="font-medium">From:</span> <span className="font-mono">{formatAddress(transaction.from || '')}</span>
+                    </p>
+                    <p className="text-xs text-gray-600 dark:text-gray-400">
+                      <span className="font-medium">To:</span> <span className="font-mono">{formatAddress(transaction.to || '')}</span>
+                    </p>
+                    {transaction.hash && (
+                      <p className="text-xs text-gray-500 dark:text-gray-400 font-mono truncate">
+                        <span className="font-medium">Hash:</span> {formatAddress(transaction.hash)}
+                      </p>
+                    )}
+                  </div>
                   
-                  <p className="text-xs text-gray-400 dark:text-gray-500">
+                  <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
                     {formatDate(transaction.timestamp)}
                   </p>
                 </div>

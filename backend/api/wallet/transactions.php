@@ -43,8 +43,8 @@ try {
     $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 20;
     $offset = isset($_GET['offset']) ? (int)$_GET['offset'] : 0;
     
-    // Log for debugging
-    error_log("Fetching transactions for user_id: $userId, limit: $limit, offset: $offset");
+    // Log for debugging (all transactions - public blockchain ledger)
+    error_log("Fetching all blockchain transactions, limit: $limit, offset: $offset");
     
     // Check if transactions table exists
     try {
@@ -64,28 +64,26 @@ try {
         // Continue anyway, might be a permission issue
     }
     
-    // Fetch transactions from database (even if wallet not connected, show empty)
+    // Fetch all transactions from blockchain (public ledger - visible to all users)
     // Use bindValue for LIMIT and OFFSET to avoid issues with PDO
     $stmt = $pdo->prepare("
         SELECT 
             id, tx_hash as hash, from_address as `from`, to_address as `to`, 
             amount, currency, type, status, timestamp, fee, block_number as blockNumber
         FROM transactions 
-        WHERE user_id = ? 
         ORDER BY timestamp DESC 
         LIMIT ? OFFSET ?
     ");
     
-    // Bind parameters with explicit types
-    $stmt->bindValue(1, $userId, PDO::PARAM_INT);
-    $stmt->bindValue(2, $limit, PDO::PARAM_INT);
-    $stmt->bindValue(3, $offset, PDO::PARAM_INT);
+    // Bind parameters with explicit types (no user_id filter for public blockchain)
+    $stmt->bindValue(1, $limit, PDO::PARAM_INT);
+    $stmt->bindValue(2, $offset, PDO::PARAM_INT);
     
     $stmt->execute();
     $transactions = $stmt->fetchAll(PDO::FETCH_ASSOC);
     
     // Log count for debugging
-    error_log("Found " . count($transactions) . " transactions for user_id: $userId");
+    error_log("Found " . count($transactions) . " blockchain transactions");
     
     // Format transactions
     $formattedTransactions = [];

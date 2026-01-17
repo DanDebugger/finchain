@@ -3,9 +3,11 @@
 
 import Array "mo:base/Array";
 import HashMap "mo:base/HashMap";
+import Hash "mo:base/Hash";
 import Iter "mo:base/Iter";
 import Nat "mo:base/Nat";
 import Principal "mo:base/Principal";
+import Text "mo:base/Text";
 import Time "mo:base/Time";
 import Result "mo:base/Result";
 
@@ -47,10 +49,10 @@ actor FinChain {
     };
     
     // State variables
-    private var nextTransactionId: TransactionId = 0;
-    private var assets: HashMap.HashMap<AssetId, Asset> = HashMap.HashMap(0, Text.equal, Text.hash);
-    private var wallets: HashMap.HashMap<Principal, Wallet> = HashMap.HashMap(0, Principal.equal, Principal.hash);
-    private var transactions: HashMap.HashMap<TransactionId, Transaction> = HashMap.HashMap(0, Nat.equal, func(n: Nat) { n });
+    private transient var nextTransactionId: TransactionId = 0;
+    private transient var assets: HashMap.HashMap<AssetId, Asset> = HashMap.HashMap(0, Text.equal, Text.hash);
+    private transient var wallets: HashMap.HashMap<Principal, Wallet> = HashMap.HashMap(0, Principal.equal, Principal.hash);
+    private transient var transactions: HashMap.HashMap<TransactionId, Transaction> = HashMap.HashMap(0, Nat.equal, func(n: Nat): Hash.Hash { Hash.hash(n) });
     
     // Initialize with default assets
     public func init() : async () {

@@ -12,7 +12,6 @@ export const Loading: React.FC = () => {
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight px-4">FinChain</h1>
           <div className="flex items-center justify-center space-x-2">
             <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-            <p className="text-green-300 text-lg sm:text-xl font-medium">Loading...</p>
             <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse delay-75"></div>
           </div>
         </div>
